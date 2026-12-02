@@ -102,6 +102,7 @@
     box.title = "Click to tick / untick done";
     box.addEventListener("click", function () {
       item.status = item.status === "done" ? "todo" : "done";
+      item.date = todayStr();
       saveData().then(render);
     });
     li.appendChild(box);
@@ -110,6 +111,7 @@
     li.appendChild(text);
 
     if (item.who) li.appendChild(el("span", "who", item.who));
+    if (item.status === "done" && item.date) li.appendChild(el("span", "who", item.date));
 
     var badge = el("button", "badge " + taskClass(item.status), TASK_LABEL[item.status] || "Open");
     badge.title = "Click to change status";
@@ -235,6 +237,50 @@
     });
   }
 
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function rolloverDaily() {
+    if (CFG.key !== "dailyTasks") return false;
+    var t = todayStr(), changed = false;
+    (DATA[CFG.key] || []).forEach(function (i) {
+      if (i.status !== "done" && i.date !== t) { i.date = t; changed = true; }
+    });
+    return changed;
+  }
+
+  function renderDaily(container, items) {
+    var t = todayStr();
+    var open = items.filter(function (i) { return i.status !== "done"; });
+    var doneAll = items.filter(function (i) { return i.status === "done"; })
+      .sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    var doneToday = doneAll.filter(function (i) { return i.date === t; });
+    var card = el("div", "card");
+    var head = el("div", "progress-head");
+    head.appendChild(el("strong", null, "Today"));
+    head.appendChild(el("span", null, doneToday.length + " done \u00b7 " + open.length + " open"));
+    card.appendChild(head);
+    var bar = el("div", "bar");
+    var fill = el("div", "bar-fill");
+    fill.style.width = ((open.length + doneToday.length) ? Math.round((doneToday.length / (open.length + doneToday.length)) * 100) : 0) + "%";
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    container.appendChild(card);
+    container.appendChild(el("h2", null, "Open tasks"));
+    var ul = el("ul", "tasks");
+    open.forEach(function (item) { ul.appendChild(taskRow(item)); });
+    if (!open.length) ul.appendChild(el("p", "empty", "All clear \u2014 nothing open."));
+    container.appendChild(ul);
+    container.appendChild(el("h2", null, "Done log"));
+    var ul2 = el("ul", "tasks");
+    doneAll.slice(0, 30).forEach(function (item) { ul2.appendChild(taskRow(item)); });
+    if (!doneAll.length) ul2.appendChild(el("p", "empty", "No completed items yet."));
+    else if (doneAll.length > 30) ul2.appendChild(el("p", "empty", "Showing the latest 30 of " + doneAll.length + "."));
+    container.appendChild(ul2);
+  }
+
   function render() {
     content.textContent = "";
     if (CFG.kind === "tasks") {
@@ -246,7 +292,7 @@
         ];
         renderTasks(content, items, { groups: groups });
       } else {
-        renderTasks(content, items, { progress: true, progressTitle: "Today" });
+        renderDaily(content, items);
       }
     } else if (CFG.kind === "comics") {
       renderComics(content);
@@ -267,7 +313,7 @@
     content.appendChild(el("div", "loading", "Loading\u2026"));
     try {
       await loadData();
-      render();
+      if (rolloverDaily()) { render(); saveData(); } else { render(); }
     } catch (e) {
       content.textContent = "";
       content.appendChild(el("div", "loading", e.message));

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Office Payments</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Work Organizer</div>
+    <h1>Office Payments</h1>
+    <div class="sub">Office payment items to clear. Click a box to tick done, click a badge to change status.</div>
+  </header>
+  <nav class="tabs">
+    <a class="tab" href="tracker.html">Daily Tasks</a>
+    <a class="tab" href="comics.html">Comic Tracker</a>
+    <a class="tab" href="social.html">Social Media</a>
+    <a class="tab" href="meeting.html">Social Media Meeting</a>
+    <a class="tab active" href="office.html">Office Payments</a>
+    <a class="tab" href="index.html">Finance Dashboard</a>
+  </nav>
+  <div id="content"><div class="loading">Loading&#8230;</div></div>
+  <footer>Live tracker &#183; private data &#183; GitHub Pages</footer>
+</div>
+<div id="lock" class="hidden">
+  <div class="lockcard">
+    <h2>Access required</h2>
+    <p>Paste your GitHub token once &#8212; it is stored only in this browser.</p>
+    <input id="lock-input" type="password" placeholder="ghp_&#8230; or github_pat_&#8230;" autocomplete="off">
+    <button id="lock-btn">Unlock</button>
+    <div class="err" id="lock-err"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>window.PAGE_CONFIG = { kind: "tasks", key: "officePayments" };</script>
+<script src="app.js"></script>
+</body>
+</html>

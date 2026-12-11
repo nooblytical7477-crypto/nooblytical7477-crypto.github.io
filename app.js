@@ -291,6 +291,8 @@
           { title: "New additions", items: items.filter(function (i) { return i.group === "new"; }) }
         ];
         renderTasks(content, items, { groups: groups });
+      } else if (CFG.key === "officePayments") {
+        renderTasks(content, items, { progress: true, progressTitle: "Office payments" });
       } else {
         renderDaily(content, items);
       }
